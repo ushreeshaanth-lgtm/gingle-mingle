@@ -1,23 +1,20 @@
 import * as THREE from 'three';
 
-export interface SleighModel {
-  group: THREE.Group;
-  trailEmitter: THREE.Object3D;
-  updateGallop: (elapsed: number) => void;
-  setOpacity: (opacity: number) => void;
-  dispose: () => void;
-}
-
-export function createSleighModel(): SleighModel {
+/**
+ * Creates a procedural 3D Santa Sleigh pulled by two galloping reindeer
+ * (adapted from the reference Jingle & Mingle sleigh model).
+ * Supports opacity fading, gallop animation, and clean GPU disposal.
+ */
+export function createSleighModel() {
   const group = new THREE.Group();
-  const geometries: THREE.BufferGeometry[] = [];
-  const materials: THREE.Material[] = [];
+  const geometries = [];
+  const materials = [];
 
-  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+  const trackGeo = (g) => {
     geometries.push(g);
     return g;
   };
-  const trackMat = <T extends THREE.Material>(m: T): T => {
+  const trackMat = (m) => {
     materials.push(m);
     return m;
   };
@@ -39,7 +36,7 @@ export function createSleighModel(): SleighModel {
       roughness: 0.22,
       metalness: 0.88,
       emissive: 0x5c3e08,
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.28,
       transparent: true,
       opacity: 1,
     }),
@@ -116,9 +113,7 @@ export function createSleighModel(): SleighModel {
     }),
   );
 
-  // -------------------------------------------------------------------------
   // 1. Sleigh Hull & Curved Gold Runners (oriented facing +X)
-  // -------------------------------------------------------------------------
   const sleighSub = new THREE.Group();
   group.add(sleighSub);
 
@@ -130,14 +125,13 @@ export function createSleighModel(): SleighModel {
     new THREE.Vector3(0.86, 0.06, 0),
   ]);
   const runnerGeo = trackGeo(new THREE.TubeGeometry(runnerCurve, 22, 0.032, 8, false));
+  const strutGeo = trackGeo(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 6));
 
   for (const zOffset of [-0.28, 0.28]) {
     const runner = new THREE.Mesh(runnerGeo, goldMat);
     runner.position.z = zOffset;
     sleighSub.add(runner);
 
-    // Runner struts
-    const strutGeo = trackGeo(new THREE.CylinderGeometry(0.02, 0.02, 0.26, 6));
     for (const xPos of [-0.42, 0.35]) {
       const strut = new THREE.Mesh(strutGeo, goldMat);
       strut.position.set(xPos, -0.2, zOffset);
@@ -145,7 +139,6 @@ export function createSleighModel(): SleighModel {
     }
   }
 
-  // Sleigh Side Profile Extrusion
   const hullShape = new THREE.Shape();
   hullShape.moveTo(-0.66, -0.1);
   hullShape.lineTo(0.55, -0.1);
@@ -165,30 +158,24 @@ export function createSleighModel(): SleighModel {
     }),
   );
   hullGeo.translate(0, 0, -0.28);
-  const hullMesh = new THREE.Mesh(hullGeo, cranberryMat);
-  sleighSub.add(hullMesh);
+  sleighSub.add(new THREE.Mesh(hullGeo, cranberryMat));
 
-  // Gold crest bar along the front lip
   const frontBarGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.64, 8));
   frontBarGeo.rotateX(Math.PI / 2);
   const frontBar = new THREE.Mesh(frontBarGeo, goldMat);
   frontBar.position.set(0.62, 0.32, 0);
   sleighSub.add(frontBar);
 
-  // -------------------------------------------------------------------------
   // 2. Santa & Gift Sack
-  // -------------------------------------------------------------------------
   const santaGroup = new THREE.Group();
   santaGroup.position.set(0.08, 0.15, 0);
   sleighSub.add(santaGroup);
 
-  const coatGeo = trackGeo(new THREE.ConeGeometry(0.2, 0.42, 10));
-  const coat = new THREE.Mesh(coatGeo, cranberryMat);
+  const coat = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.2, 0.42, 10)), cranberryMat);
   coat.position.y = 0.2;
   santaGroup.add(coat);
 
-  const headGeo = trackGeo(new THREE.SphereGeometry(0.11, 10, 10));
-  const head = new THREE.Mesh(headGeo, skinMat);
+  const head = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.11, 10, 10)), skinMat);
   head.position.set(0.02, 0.46, 0);
   santaGroup.add(head);
 
@@ -204,41 +191,32 @@ export function createSleighModel(): SleighModel {
   hatBrim.position.set(0.01, 0.53, 0);
   santaGroup.add(hatBrim);
 
-  const hatConeGeo = trackGeo(new THREE.ConeGeometry(0.1, 0.22, 9));
-  const hatCone = new THREE.Mesh(hatConeGeo, cranberryMat);
+  const hatCone = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.1, 0.22, 9)), cranberryMat);
   hatCone.position.set(-0.02, 0.63, 0);
   hatCone.rotation.z = 0.28;
   santaGroup.add(hatCone);
 
-  const pomGeo = trackGeo(new THREE.SphereGeometry(0.036, 8, 8));
-  const pom = new THREE.Mesh(pomGeo, snowWhiteMat);
+  const pom = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.036, 8, 8)), snowWhiteMat);
   pom.position.set(-0.08, 0.73, 0);
   santaGroup.add(pom);
 
-  // Gift Sack + Presents
-  const sackGeo = trackGeo(new THREE.DodecahedronGeometry(0.24, 1));
-  const sack = new THREE.Mesh(sackGeo, sackMat);
+  const sack = new THREE.Mesh(trackGeo(new THREE.DodecahedronGeometry(0.24, 1)), sackMat);
   sack.scale.set(1.05, 1.15, 0.95);
   sack.position.set(-0.34, 0.3, 0.04);
   sleighSub.add(sack);
 
-  const box1Geo = trackGeo(new THREE.BoxGeometry(0.18, 0.18, 0.18));
-  const box1 = new THREE.Mesh(box1Geo, goldMat);
+  const box1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.18, 0.18)), goldMat);
   box1.position.set(-0.38, 0.48, -0.1);
   box1.rotation.set(0.2, 0.4, -0.2);
   sleighSub.add(box1);
 
-  const box2Geo = trackGeo(new THREE.BoxGeometry(0.15, 0.15, 0.15));
-  const box2 = new THREE.Mesh(box2Geo, giftGreenMat);
+  const box2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.15, 0.15, 0.15)), giftGreenMat);
   box2.position.set(-0.24, 0.46, 0.14);
   box2.rotation.set(-0.15, 0.3, 0.15);
   sleighSub.add(box2);
 
-  // -------------------------------------------------------------------------
-  // 3. Reindeer Silhouettes (2-reindeer tandem team ahead at +X)
-  // -------------------------------------------------------------------------
-  const legPairs: Array<{ front: THREE.Mesh; back: THREE.Mesh; phase: number }> = [];
-
+  // 3. Reindeer Tandem Team
+  const legPairs = [];
   const bodyGeo = trackGeo(new THREE.CapsuleGeometry(0.11, 0.32, 4, 8));
   bodyGeo.rotateZ(Math.PI / 2);
   const neckGeo = trackGeo(new THREE.CylinderGeometry(0.05, 0.075, 0.24, 7));
@@ -258,8 +236,7 @@ export function createSleighModel(): SleighModel {
     deer.position.set(cfg.x, cfg.y, cfg.z);
     group.add(deer);
 
-    const body = new THREE.Mesh(bodyGeo, reindeerMat);
-    deer.add(body);
+    deer.add(new THREE.Mesh(bodyGeo, reindeerMat));
 
     const neck = new THREE.Mesh(neckGeo, reindeerMat);
     neck.position.set(0.18, 0.14, 0);
@@ -270,7 +247,6 @@ export function createSleighModel(): SleighModel {
     dHead.position.set(0.3, 0.25, 0);
     deer.add(dHead);
 
-    // Antlers
     for (const side of [-1, 1]) {
       const antler = new THREE.Mesh(antlerStemGeo, antlerMat);
       antler.position.set(0.22, 0.36, side * 0.045);
@@ -295,11 +271,7 @@ export function createSleighModel(): SleighModel {
     legPairs.push({ front: frontLeg, back: backLeg, phase: cfg.phase });
   }
 
-  // Subtle gold rein lines from sleigh front bar to reindeer
-  const reinPoints1 = [new THREE.Vector3(0.62, 0.32, -0.15), new THREE.Vector3(1.68, 0.22, -0.18)];
-  const reinPoints2 = [new THREE.Vector3(0.62, 0.32, 0.15), new THREE.Vector3(2.28, 0.3, 0.16)];
-  const reinGeo1 = trackGeo(new THREE.BufferGeometry().setFromPoints(reinPoints1));
-  const reinGeo2 = trackGeo(new THREE.BufferGeometry().setFromPoints(reinPoints2));
+  // Gold rein lines
   const reinMat = trackMat(
     new THREE.LineBasicMaterial({
       color: 0xf2c14e,
@@ -307,15 +279,27 @@ export function createSleighModel(): SleighModel {
       opacity: 0.75,
     }),
   );
+  const reinGeo1 = trackGeo(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.62, 0.32, -0.15),
+      new THREE.Vector3(1.68, 0.22, -0.18),
+    ]),
+  );
+  const reinGeo2 = trackGeo(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0.62, 0.32, 0.15),
+      new THREE.Vector3(2.28, 0.3, 0.16),
+    ]),
+  );
   group.add(new THREE.Line(reinGeo1, reinMat));
   group.add(new THREE.Line(reinGeo2, reinMat));
 
-  // Trail emitter anchor behind the sleigh runners
+  // Trail emitter anchor behind runners
   const trailEmitter = new THREE.Object3D();
   trailEmitter.position.set(-0.78, -0.22, 0);
   sleighSub.add(trailEmitter);
 
-  function updateGallop(elapsed: number) {
+  function updateGallop(elapsed) {
     for (const pair of legPairs) {
       const swing = Math.sin(elapsed * 7.5 + pair.phase) * 0.45;
       pair.front.rotation.z = swing;
@@ -323,12 +307,11 @@ export function createSleighModel(): SleighModel {
     }
   }
 
-  function setOpacity(opacity: number) {
+  function setOpacity(opacity) {
     const clamped = THREE.MathUtils.clamp(opacity, 0, 1);
     for (const mat of materials) {
       if ('opacity' in mat) {
-        (mat as THREE.MeshStandardMaterial).opacity =
-          mat === reinMat ? clamped * 0.75 : clamped;
+        mat.opacity = mat === reinMat ? clamped * 0.75 : clamped;
       }
     }
     group.visible = clamped > 0.01;
