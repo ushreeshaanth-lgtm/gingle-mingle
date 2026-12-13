@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Sparkles, Star } from 'lucide-react';
+import { Mail, Phone, Sparkles, Star } from 'lucide-react';
 
 function OrnateChristmasTree() {
   return (
@@ -130,6 +130,29 @@ export default function Footer() {
           <p className="text-xs sm:text-sm tracking-[0.22em] uppercase text-white/65">
             Christmas Celebration 2026
           </p>
+        </div>
+
+        {/* Studio Contact Details */}
+        <div className="mt-6 pt-5 border-t border-[#D4AF37]/20 flex flex-col items-center gap-2.5 text-center">
+          <p className="text-xs sm:text-sm font-medium tracking-wider text-[#F3E5AB]/90">
+            Designed by <span className="font-serif font-semibold text-[#D4AF37]">KSD Digital Studio</span>
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/80">
+            <a
+              href="tel:+918072597503"
+              className="inline-flex items-center gap-1.5 py-1 hover:text-[#F3E5AB] transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>+91 8072 597 503</span>
+            </a>
+            <a
+              href="mailto:Ksd.digistudio@gmail.com"
+              className="inline-flex items-center gap-1.5 py-1 hover:text-[#F3E5AB] transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>Ksd.digistudio@gmail.com</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>
