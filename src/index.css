@@ -1,0 +1,905 @@
+@import "tailwindcss";
+
+:root {
+  --bg-midnight: #0B1437;
+  --bg-navy: #050A24;
+  --cranberry: #9E1B32;
+  --cranberry-soft: rgba(158, 27, 50, 0.24);
+  --gold: #F2C14E;
+  --gold-soft: rgba(242, 193, 78, 0.34);
+  --gold-glow: rgba(242, 193, 78, 0.45);
+  --snow: #FFFFFF;
+  --snow-warm: #FFF8EC;
+  --snow-muted: rgba(255, 248, 236, 0.8);
+  --glass-bg: rgba(11, 20, 55, 0.78);
+  --glass-bg-hover: rgba(14, 26, 70, 0.86);
+  --font-script: 'Great Vibes', cursive;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  --reveal-progress: 0%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-midnight);
+  color: var(--snow-warm);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg-midnight) 0%, #08102E 52%, var(--bg-navy) 100%);
+  background-attachment: fixed;
+  color: var(--snow-warm);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient aurora horizon backdrop for both WebGL and static fallback */
+.sky-aurora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 45% at 50% 92%, rgba(56, 76, 158, 0.22), transparent 72%),
+    radial-gradient(ellipse 65% 35% at 24% 84%, rgba(92, 54, 138, 0.16), transparent 68%),
+    radial-gradient(ellipse 55% 30% at 78% 82%, rgba(28, 92, 128, 0.14), transparent 70%);
+}
+
+/* Fixed 3D WebGL canvas mount */
+.webgl-canvas-mount {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.webgl-canvas-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Main semantic HTML layer */
+.page-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+/* ============================================================================
+   1. LOADING SCREEN
+   ============================================================================ */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: linear-gradient(180deg, var(--bg-midnight) 0%, var(--bg-navy) 100%);
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+.loader-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-star {
+  width: 48px;
+  height: 48px;
+  color: var(--gold);
+  filter: drop-shadow(0 0 12px var(--gold-glow));
+  animation: loaderSpin 3.6s linear infinite;
+}
+
+.loader-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--snow-warm);
+}
+
+@keyframes loaderSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* ============================================================================
+   2. HERO SECTION (SLEIGH FLIGHT & TITLE REVEAL)
+   ============================================================================ */
+.hero-section {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 2.5rem) 1.25rem clamp(1.75rem, 5vh, 2.75rem);
+  text-align: center;
+}
+
+.hero-dept-header {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.hero-dept-header.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-dept-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(0.875rem, 2.6vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--snow-warm);
+}
+
+.hero-gold-rule {
+  display: block;
+  width: min(210px, 56vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.hero-center-stage {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin: auto 0;
+  padding: 2rem 0.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Horizontal wipe behind the passing sleigh */
+.sleigh-reveal-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  clip-path: inset(-15% calc(100% - var(--reveal-progress)) -15% -5%);
+  will-change: clip-path;
+}
+
+.hero-greeting {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--gold);
+  text-shadow: 0 2px 18px rgba(242, 193, 78, 0.32);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(3.4rem, 12vw, 6.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--snow);
+  text-shadow:
+    0 0 26px rgba(242, 193, 78, 0.42),
+    0 4px 20px rgba(5, 10, 36, 0.75);
+  text-wrap: balance;
+}
+
+.hero-subtitle {
+  margin: 0.45rem 0 1.4rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.15rem, 3.8vw, 1.75rem);
+  letter-spacing: 0.03em;
+  color: var(--snow-warm);
+}
+
+.hero-datetime-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  border-top: 1px solid var(--gold-soft);
+  border-bottom: 1px solid var(--gold-soft);
+  background: rgba(11, 20, 55, 0.52);
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--snow-warm);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.hero-datetime-strip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.7s ease, transform 0.7s ease, color 0.2s ease;
+}
+
+.scroll-hint-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  animation: gentleFloat 2.6s ease-in-out infinite;
+}
+
+.scroll-hint-btn:hover,
+.scroll-hint-btn:focus-visible {
+  color: var(--snow);
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* ============================================================================
+   3. SNOW GLOBE & PROGRAMME SECTION (PINNED SCROLL EXPERIENCE)
+   ============================================================================ */
+.globe-section {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+}
+
+.globe-pinned-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(225px, 43svh) auto;
+  align-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Interactive hitbox zone over the 3D globe */
+.globe-viewport-zone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.globe-shake-trigger {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 193, 78, 0.28);
+  background: rgba(11, 20, 55, 0.62);
+  color: var(--snow-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, color 0.2s ease;
+}
+
+.globe-shake-trigger:hover,
+.globe-shake-trigger:focus-visible {
+  color: var(--gold);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.globe-shake-trigger:active {
+  transform: scale(0.97);
+}
+
+/* Static CSS globe illustration shown ONLY when WebGL is unavailable */
+.static-globe-fallback {
+  display: none;
+  width: 190px;
+  height: 220px;
+  margin: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.no-webgl .static-globe-fallback {
+  display: flex;
+}
+
+.static-globe-sphere {
+  width: 164px;
+  height: 164px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 193, 78, 0.55);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.24), rgba(18, 35, 92, 0.65) 55%, rgba(5, 10, 36, 0.88) 100%);
+  box-shadow: 0 0 36px rgba(242, 193, 78, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+}
+
+.static-globe-base {
+  width: 118px;
+  height: 36px;
+  margin-top: -12px;
+  border-radius: 10px 10px 14px 14px;
+  background: linear-gradient(180deg, var(--gold) 0%, #b88422 18%, var(--cranberry) 22%, #681020 100%);
+  border: 1px solid rgba(242, 193, 78, 0.5);
+}
+
+/* Programme Deck */
+.programme-column {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.programme-kicker {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-align: center;
+}
+
+.programme-cards-stack {
+  position: relative;
+  width: 100%;
+  min-height: 228px;
+}
+
+.programme-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 1.35rem 1.35rem 1.45rem;
+  border-radius: 18px;
+  background: var(--glass-bg);
+  border: 1px solid var(--gold-soft);
+  box-shadow:
+    0 16px 38px rgba(5, 10, 36, 0.55),
+    inset 0 1px 0 rgba(255, 248, 236, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.programme-card.is-active {
+  position: relative;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.programme-card.is-active:hover {
+  border-color: rgba(242, 193, 78, 0.65);
+  box-shadow:
+    0 20px 44px rgba(5, 10, 36, 0.65),
+    0 0 24px rgba(242, 193, 78, 0.14);
+}
+
+.programme-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(242, 193, 78, 0.22);
+}
+
+.programme-side-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  font-weight: 600;
+  color: var(--snow);
+}
+
+.programme-side-counter {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.programme-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.programme-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+}
+
+.programme-item-num {
+  flex-shrink: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  min-width: 1.8rem;
+}
+
+.programme-item-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 3.2vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--snow-warm);
+}
+
+/* Progress dots & prev/next controls */
+.globe-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.globe-step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 193, 78, 0.25);
+  background: rgba(11, 20, 55, 0.68);
+  color: var(--snow-warm);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.globe-step-btn:hover,
+.globe-step-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  outline: none;
+}
+
+.globe-step-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.globe-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.globe-dot-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.globe-dot-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.globe-dot-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: transparent;
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.globe-dot-btn.is-active .globe-dot-pip {
+  background: var(--gold);
+  transform: scale(1.25);
+  box-shadow: 0 0 10px var(--gold-glow);
+}
+
+/* ============================================================================
+   4. FINAL SECTION: VENUE, COUNTDOWN & UNIVERSITY BADGE
+   ============================================================================ */
+.finale-section {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(3rem, 8vh, 5.5rem) 1.25rem clamp(3.5rem, 8vh, 5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2.25rem;
+}
+
+.finale-heading {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(3rem, 10vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 2px 22px rgba(242, 193, 78, 0.35);
+}
+
+.info-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.info-card {
+  padding: 1.25rem 1.25rem;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--gold-soft);
+  box-shadow: 0 12px 30px rgba(5, 10, 36, 0.48);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(242, 193, 78, 0.65);
+  box-shadow:
+    0 16px 36px rgba(5, 10, 36, 0.6),
+    0 0 22px rgba(242, 193, 78, 0.14);
+}
+
+.info-card-label {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.info-card-value {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 3.2vw, 1.25rem);
+  font-weight: 600;
+  color: var(--snow-warm);
+}
+
+/* Countdown Clock */
+.countdown-wrapper {
+  width: 100%;
+  max-width: 660px;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2.2vw, 1rem);
+}
+
+.countdown-tile {
+  padding: clamp(0.85rem, 2.6vw, 1.35rem) 0.45rem;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  border: 1px solid var(--gold-soft);
+  box-shadow: 0 12px 28px rgba(5, 10, 36, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.countdown-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(242, 193, 78, 0.6);
+}
+
+.countdown-number {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 7vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  text-shadow: 0 2px 14px rgba(242, 193, 78, 0.25);
+  display: inline-block;
+}
+
+.countdown-number.is-ticking {
+  animation: digitSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes digitSlide {
+  0% {
+    opacity: 0.45;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.countdown-unit {
+  font-family: var(--font-sans);
+  font-size: clamp(0.75rem, 2.4vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--snow-muted);
+}
+
+.countdown-status-banner {
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(158, 27, 50, 0.35), rgba(11, 20, 55, 0.85));
+  border: 1px solid rgba(242, 193, 78, 0.55);
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 600;
+  color: var(--snow);
+}
+
+/* University Crest Badge */
+.university-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  margin-top: 0.5rem;
+}
+
+.university-badge {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #FFFBF2;
+  border: 2px solid rgba(242, 193, 78, 0.85);
+  box-shadow:
+    0 0 0 6px rgba(242, 193, 78, 0.14),
+    0 10px 28px rgba(5, 10, 36, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px;
+  overflow: hidden;
+}
+
+.university-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.university-logo-fallback,
+.university-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.university-caption {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--snow-warm);
+}
+
+.closing-wish {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-script);
+  font-size: clamp(2.1rem, 7vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--gold);
+  text-wrap: balance;
+  max-width: 24ch;
+}
+
+.back-to-top-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  border-radius: 12px;
+  border: 1px solid var(--gold-soft);
+  background: rgba(11, 20, 55, 0.72);
+  color: var(--snow-warm);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.back-to-top-btn:hover,
+.back-to-top-btn:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* ============================================================================
+   5. RESPONSIVE DESKTOP & REDUCED MOTION / NO-WEBGL FALLBACKS
+   ============================================================================ */
+@media (min-width: 768px) {
+  .globe-pinned-stage {
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-rows: 1fr;
+    gap: 2.5rem;
+    padding: 2rem 2.5rem;
+  }
+
+  .globe-viewport-zone {
+    min-height: 520px;
+    justify-content: flex-end;
+    padding-bottom: 1rem;
+  }
+
+  .programme-column {
+    margin: 0;
+    justify-self: start;
+  }
+
+  .programme-kicker {
+    text-align: left;
+  }
+
+  .globe-nav-bar {
+    justify-content: flex-start;
+  }
+
+  .info-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+/* Static fallback or reduced-motion: show all 5 programme cards cleanly in flow */
+.no-webgl .globe-pinned-stage,
+.reduced-motion .globe-pinned-stage {
+  grid-template-rows: auto auto;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.no-webgl .programme-cards-stack,
+.reduced-motion .programme-cards-stack {
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.no-webgl .programme-card,
+.reduced-motion .programme-card {
+  position: relative;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.no-webgl .globe-nav-bar,
+.no-webgl .globe-shake-trigger {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .loader-star,
+  .scroll-hint-btn.is-visible,
+  .countdown-number.is-ticking {
+    animation: none;
+  }
+
+  .sleigh-reveal-group {
+    clip-path: none !important;
+  }
+}
