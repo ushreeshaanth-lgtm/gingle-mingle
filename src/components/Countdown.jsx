@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 
-// 18 December 2026, 2:00 PM in Asia/Kolkata timezone (IST = UTC+05:30)
-const EVENT_TARGET_MS = new Date('2026-12-18T14:00:00+05:30').getTime();
+// 16 December 2026, 2:00 PM in Asia/Kolkata timezone (IST = UTC+05:30)
+const EVENT_TARGET_MS = new Date('2026-12-16T14:00:00+05:30').getTime();
 
 function calculateTimeRemaining() {
   const now = Date.now();
@@ -59,7 +59,7 @@ export default function Countdown() {
       >
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#D4AF37]/40 bg-[#0B3D2E]/50 text-[#F3E5AB] text-xs uppercase tracking-[0.22em] mb-4">
           <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-          <span>18 December 2026 • 2.00 pm onwards</span>
+          <span>16 December 2026 • 2.00 pm onwards</span>
         </div>
 
         <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold gold-shimmer-text tracking-wide mb-8">

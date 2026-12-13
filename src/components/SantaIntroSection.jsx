@@ -319,7 +319,7 @@ export default function SantaIntroSection({ onScrollToInvitation }) {
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border-y border-[#D4AF37]/50 bg-[#091022]/65 text-[#F3E5AB] text-xs sm:text-sm font-medium tracking-wider">
               <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
-              <span>18 December 2026 • 2.00 pm onwards</span>
+              <span>16 December 2026 • 2.00 pm onwards</span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">

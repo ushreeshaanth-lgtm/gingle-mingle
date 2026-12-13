@@ -7,7 +7,7 @@ export default function Invitation() {
     {
       icon: Calendar,
       label: 'DATE',
-      value: '18 December 2026',
+      value: '16 December 2026',
     },
     {
       icon: Clock,
